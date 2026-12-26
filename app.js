@@ -245,8 +245,8 @@
               <span class="terminal-status">ENCRYPTED</span>
             </div>
             <div class="terminal-lock-state" data-decrypt-trigger>
-              <div class="terminal-lock-code">0x7F-BLUESHIFT // SIG-B00 // D-04 // ENCRYPTED PACKET</div>
-              <button class="terminal-decrypt-btn" type="button">点击解密高维截获档案</button>
+              <div class="terminal-lock-code">0x7F-BLUESHIFT // RESTRICTED ARCHIVE // ENCRYPTED PACKET</div>
+              <button class="terminal-decrypt-btn" type="button">点击解密绝密档案</button>
             </div>
             <div class="terminal-body hidden" data-terminal-body>
               ${linesHtml}
