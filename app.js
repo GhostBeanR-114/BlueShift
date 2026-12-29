@@ -47,7 +47,6 @@
     readerHud: document.getElementById("reader-hud"),
     readerVolume: document.getElementById("reader-volume"),
     readerTitle: document.getElementById("reader-title"),
-    readerWordcount: document.getElementById("reader-wordcount"),
     readerContent: document.getElementById("reader-content"),
     btnPrevChapter: document.getElementById("btn-prev-chapter"),
     btnNextChapter: document.getElementById("btn-next-chapter"),
@@ -187,9 +186,12 @@
   }
 
   function renderMarkdown(md) {
-    const normalized = md.replace(/\r\n/g, "\n").trim();
+    const normalized = md.replace(/
+/g, "
+").trim();
     const blocks = [];
-    const terminalRegex = /:::terminal\s*(.*?)\n([\s\S]*?):::/g;
+    const terminalRegex = /:::terminal\s*(.*?)
+([\s\S]*?):::/g;
     let lastIndex = 0;
     let match;
 
@@ -211,19 +213,22 @@
     const out = [];
     for (const b of blocks) {
       if (b.type === "md") {
-        const paras = b.content.split(/\n{2,}/);
+        const paras = b.content.split(/
+{2,}/);
         for (const raw of paras) {
           const p = raw.trim();
           if (!p) continue;
           if (/^---+$/.test(p) || p === "— ◆ —") {
             out.push('<div class="scene-divider">— ◆ —</div>');
           } else {
-            out.push("<p>" + renderInline(p).replace(/\n/g, "<br/>") + "</p>");
+            out.push("<p>" + renderInline(p).replace(/
+/g, "<br/>") + "</p>");
           }
         }
       } else if (b.type === "terminal") {
         const lines = b.content
-          .split("\n")
+          .split("
+")
           .map((l) => l.trim())
           .filter(Boolean);
         const linesHtml = lines
@@ -255,7 +260,8 @@
         `);
       }
     }
-    return out.join("\n");
+    return out.join("
+");
   }
 
   function bindTerminalDecrypt() {
@@ -415,8 +421,6 @@
 
     try {
       const md = await loadChapterMarkdown(ch.file);
-      const plainLen = md.replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, "").length;
-      el.readerWordcount.textContent = `约 ${plainLen.toLocaleString()} 字`;
       el.readerContent.innerHTML = renderMarkdown(md);
       bindTerminalDecrypt();
 
@@ -547,7 +551,6 @@
           const bufferSize = audioCtx.sampleRate * 3;
           const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
           const output = noiseBuffer.getChannelData(0);
-          // 柔和粉红/棕红雨声滤波噪点
           let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
           for (let i = 0; i < bufferSize; i++) {
             const white = Math.random() * 2 - 1;
@@ -601,7 +604,8 @@
   // ======================== 金句分享海报生成器 ========================
   function wrapCanvasText(ctx, text, maxWidth) {
     const lines = [];
-    const paragraphs = text.split("\n");
+    const paragraphs = text.split("
+");
     for (const para of paragraphs) {
       let line = "";
       for (const ch of para) {
@@ -625,7 +629,6 @@
     const H = canvas.height;
     const ch = state.catalog.chapters.find((c) => c.id === state.currentChapterId) || state.catalog.chapters[0];
 
-    // 深空背景渐变
     const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
     bgGrad.addColorStop(0, "#070913");
     bgGrad.addColorStop(0.48, "#100d21");
@@ -633,7 +636,6 @@
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // 紫色天光与底部蓝移光晕
     const pGlow = ctx.createRadialGradient(W * 0.5, H * 0.16, 20, W * 0.5, H * 0.16, 460);
     pGlow.addColorStop(0, "rgba(168, 85, 247, 0.28)");
     pGlow.addColorStop(1, "rgba(168, 85, 247, 0)");
@@ -646,7 +648,6 @@
     ctx.fillStyle = bGlow;
     ctx.fillRect(0, 0, W, H);
 
-    // 细微紫雨线条装饰
     ctx.save();
     for (let i = 0; i < 48; i++) {
       const rx = ((i * 73) % (W - 80)) + 40;
@@ -661,12 +662,10 @@
     }
     ctx.restore();
 
-    // 极简双线框
     ctx.strokeStyle = "rgba(125, 211, 252, 0.28)";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(48, 48, W - 96, H - 96);
 
-    // 顶部标头
     ctx.fillStyle = "#7dd3fc";
     ctx.font = '600 22px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillText("BLUESHIFT // 蓝移", 92, 122);
@@ -675,19 +674,16 @@
     ctx.font = '400 20px -apple-system, "PingFang SC", sans-serif';
     ctx.fillText(ch.title, 92, 158);
 
-    // 装饰横线
     const lineGrad = ctx.createLinearGradient(92, 0, 340, 0);
     lineGrad.addColorStop(0, "#a855f7");
     lineGrad.addColorStop(1, "#7dd3fc");
     ctx.fillStyle = lineGrad;
     ctx.fillRect(92, 184, 140, 3);
 
-    // 大引号
     ctx.fillStyle = "rgba(125, 211, 252, 0.25)";
     ctx.font = '700 120px Georgia, serif';
     ctx.fillText("“", 82, 340);
 
-    // 金句正文
     const cleanQuote = (quoteText || "在全宇宙的红移中，向你蓝移。").trim();
     const fontSize = cleanQuote.length > 75 ? 36 : cleanQuote.length > 42 ? 42 : 48;
     ctx.fillStyle = "#f8fafc";
@@ -702,7 +698,6 @@
       startY += lineHeight;
     }
 
-    // 底部光环徽章装饰
     ctx.strokeStyle = "rgba(125, 211, 252, 0.48)";
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -713,7 +708,6 @@
     ctx.lineTo(W - 75, H - 155);
     ctx.stroke();
 
-    // 底部署名与副标题
     ctx.fillStyle = "rgba(148, 163, 184, 0.4)";
     ctx.fillRect(92, H - 230, W - 184, 1);
 
