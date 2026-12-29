@@ -186,12 +186,9 @@
   }
 
   function renderMarkdown(md) {
-    const normalized = md.replace(/
-/g, "
-").trim();
+    const normalized = md.replace(/\r\n/g, "\n").trim();
     const blocks = [];
-    const terminalRegex = /:::terminal\s*(.*?)
-([\s\S]*?):::/g;
+    const terminalRegex = /:::terminal\s*(.*?)\n([\s\S]*?):::/g;
     let lastIndex = 0;
     let match;
 
@@ -213,22 +210,19 @@
     const out = [];
     for (const b of blocks) {
       if (b.type === "md") {
-        const paras = b.content.split(/
-{2,}/);
+        const paras = b.content.split(/\n{2,}/);
         for (const raw of paras) {
           const p = raw.trim();
           if (!p) continue;
           if (/^---+$/.test(p) || p === "— ◆ —") {
             out.push('<div class="scene-divider">— ◆ —</div>');
           } else {
-            out.push("<p>" + renderInline(p).replace(/
-/g, "<br/>") + "</p>");
+            out.push("<p>" + renderInline(p).replace(/\n/g, "<br/>") + "</p>");
           }
         }
       } else if (b.type === "terminal") {
         const lines = b.content
-          .split("
-")
+          .split("\n")
           .map((l) => l.trim())
           .filter(Boolean);
         const linesHtml = lines
@@ -260,8 +254,7 @@
         `);
       }
     }
-    return out.join("
-");
+    return out.join("\n");
   }
 
   function bindTerminalDecrypt() {
@@ -604,8 +597,7 @@
   // ======================== 金句分享海报生成器 ========================
   function wrapCanvasText(ctx, text, maxWidth) {
     const lines = [];
-    const paragraphs = text.split("
-");
+    const paragraphs = text.split("\n");
     for (const para of paragraphs) {
       let line = "";
       for (const ch of para) {
